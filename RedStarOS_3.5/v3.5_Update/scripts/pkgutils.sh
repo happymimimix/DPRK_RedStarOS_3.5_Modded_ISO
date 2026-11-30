@@ -770,31 +770,31 @@ RemoveEngine "${Package}" "${Format}" "For Host-x64" "--prefix=/opt/NewRoot --wi
 Native64EnvCleanUp || return 1
 return 0
 }
-Check() {
+EnumerateConfigure() {
 set -x
 local Package="${1}" || return 1
 local Format="${2}" || return 1
 shift 2 || return 1
-local TitleText="Checking Configure Options Of ${Package}" || return 1
+local TitleText="Enumerating Configure Options Of ${Package}" || return 1
 local Subfolder="" || return 1
-local ConfigureCommand="./configure ${@} --help" || return 1
+local ConfigureCommand="./configure ${@} --help=recursive >ENUM.txt 2>&1 || true" || return 1
 local MakeCommand="nop" || return 1
 local CheckCommand="nop" || return 1
-local DeployCommand="nop" || return 1
+local DeployCommand='/Applications/SimpleText.app/Contents/RedStar/simpletext ENUM.txt & sleep 2' || return 1
 InstallBase "${Package}" "${Format}" "${TitleText}" "${Subfolder}" "${ConfigureCommand}" "${MakeCommand}" "${CheckCommand}" "${DeployCommand}" 'Extracting' 'Configuring' 'Compiling' 'Validating' 'Deploying' 'Cleaning' || return 1
 return 0
 }
-CheckMake() {
+EnumerateMake() {
 set -x
 local Package="${1}" || return 1
 local Format="${2}" || return 1
 shift 2 || return 1
-local TitleText="Checking Make Targets Of ${Package}" || return 1
+local TitleText="Enumerating Make Targets Of ${Package}" || return 1
 local Subfolder="" || return 1
 local ConfigureCommand="./configure ${@}" || return 1
-local MakeCommand='make -pRrsq > TMP 2>&1 || true' || return 1
+local MakeCommand='make -pRrsq >ENUM.txt 2>&1 || true' || return 1
 local CheckCommand="nop" || return 1
-local DeployCommand='killall -9 -e simpletext || true; /Applications/SimpleText.app/Contents/RedStar/simpletext TMP; rm -f TMP' || return 1
+local DeployCommand='/Applications/SimpleText.app/Contents/RedStar/simpletext ENUM.txt & sleep 2' || return 1
 InstallBase "${Package}" "${Format}" "${TitleText}" "${Subfolder}" "${ConfigureCommand}" "${MakeCommand}" "${CheckCommand}" "${DeployCommand}" 'Extracting' 'Configuring' 'Compiling' 'Validating' 'Deploying' 'Cleaning' || return 1
 return 0
 }

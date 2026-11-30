@@ -12,39 +12,6 @@ set +e
 yum install @"Development Tools" @"Development Libraries" -y -x "*PAE*" -x "auto*" -x "xterm"
 trap 'scripterror' ERR
 set +e
-Install m4-1.4.18 xz --enable-c++ --enable-threads=posix --enable-dependency-tracking
-Install autoconf-2.69 xz
-Install libtool-2.4.6 xz --enable-ltdl-install --enable-shared=yes --enable-static=yes --with-gnu-ld
-Install libunistring-1.1 gz
-Install libffi-3.0.13 gz
-Install libatomic_ops-7.6.2 gz
-Install gc-7.6.2 gz
-Install guile-2.0.14 xz
-export FORCE_UNSAFE_CONFIGURE=1
-export XFAIL_TESTS="tests/df/over-mount-device.sh tests/misc/timeout-group.sh"
-Install coreutils-8.23 xz
-unset FORCE_UNSAFE_CONFIGURE
-unset XFAIL_TESTS
-Install gperf-3.1 gz
-InstallRoot sed-4.2.2 bz2
-export XFAIL_TESTS="str2m.test"
-Install autogen-5.18.7 xz
-unset XFAIL_TESTS
-Install zlib-1.2.11 xz
-InstallRoot zlib-1.2.11 xz
-Install bc-1.07.1 gz --enable-shared
-Install make-4.2.1 gz --with-libintl-prefix --with-libiconv-prefix --with-gnu-ld
-export CXXFLAGS="-D__STDC_LIMIT_MACROS -D__STDC_CONSTANT_MACROS"
-InstallJ1 bison-3.5.4 xz
-unset CXXFLAGS
-export POSTCFG="sed -i '/rm -f foo.m4/asleep 2' ../t/aclocal-deleted-header-aclocal-amflags.sh; \
-echo 'XFAIL_TESTS += t/python-am-path-iftrue.sh' >> Makefile"
-Install automake-1.16.5 xz
-ResetInstallerHooks
-Install gmp-4.3.2 bz2 --enable-cxx --enable-shared
-Install mpfr-2.4.2 bz2 --enable-shared
-Install mpc-0.8.1 gz --enable-shared
-Install isl-0.14 bz2
 Install binutils-2.34 xz --mandir=/usr/share/man --infodir=/usr/share/info \
 --enable-ld=yes --enable-gold=no --enable-obsolete \
 --enable-threads=posix --enable-checking=release --with-system-zlib \
@@ -56,18 +23,50 @@ Install binutils-2.34 xz --mandir=/usr/share/man --infodir=/usr/share/info \
 --enable-libquadmath --enable-libssp --enable-libstdcxx --enable-libvtv --enable-libquadmath-support \
 --enable-libgcj --enable-static-libjava=unicows --enable-objc-gc --enable-vtable-verify \
 --enable-lto --enable-tls --enable-nls
-InstallNoCheck gcc-6.5.0 xz --mandir=/usr/share/man --infodir=/usr/share/info \
---enable-ld=yes --enable-gold=no --enable-obsolete \
---enable-threads=posix --enable-checking=release --with-system-zlib \
---enable-__cxa_atexit --disable-libunwind-exceptions --with-tune=generic \
---enable-languages=ada,c,c++,fortran,go,java,jit,lto,objc,obj-c++ \
---enable-shared --enable-host-shared --enable-multiarch --enable-multilib \
---enable-libada --enable-libatomic --enable-libbacktrace --enable-libcc1 --enable-libcilkrts --enable-libcpp \
---enable-libdecnumber --enable-libffi --enable-libgcc --enable-libgfortran --enable-libgo --enable-libgomp \
---enable-libiberty --enable-libitm --enable-libjava --enable-libmpx --enable-libobjc --enable-libsanitizer \
---enable-libquadmath --enable-libssp --enable-libstdcxx --enable-libvtv --enable-libquadmath-support \
---enable-libgcj --enable-static-libjava=unicows --enable-objc-gc --enable-vtable-verify \
---enable-lto --enable-tls --enable-nls
+export POSTEXT="Extract gmp-4.3.2 bz2; \
+Extract mpfr-2.4.2 bz2; \
+Extract mpc-0.8.1 gz; \
+Extract isl-0.14 bz2; \
+ln -sdf '/workspace/gmp-4.3.2' '/workspace/gcc-6.5.0/gmp'; \
+ln -sdf '/workspace/mpfr-2.4.2' '/workspace/gcc-6.5.0/mpfr'; \
+ln -sdf '/workspace/mpc-0.8.1' '/workspace/gcc-6.5.0/mpc'; \
+ln -sdf '/workspace/isl-0.14' '/workspace/gcc-6.5.0/isl'; \
+cd /workspace/gcc-6.3.0/W0RK"
+export POSTDPL="CleanUp gmp-4.3.2; \
+CleanUp mpfr-2.4.2; \
+CleanUp mpc-0.8.1; \
+CleanUp isl-0.14"
+InstallNoCheck gcc-6.3.0 bz2 --mandir=/usr/share/man --infodir=/usr/share/info \
+--enable-ld=yes --enable-gold=no --enable-obsolete --enable-option-checking --enable-plugin \
+--enable-threads=posix --enable-checking=none --with-system-zlib --with-x --with-diagnostics-color=always --with-gc=page --enable-linker-build-id \
+--enable-__cxa_atexit --disable-libunwind-exceptions --with-tune=generic  \
+--enable-languages=ada,c,c++,fortran,go,java,jit,lto,objc,obj-c++ --enable-bootstrap \
+--enable-lto --enable-static --enable-shared --enable-host-shared --enable-plugin --enable-nls --disable-rpath --enable-link-mutex
+--enable-multiarch --enable-multilib --enable-targets=all --with-multilib-list=m32,m64 \
+--enable-libgomp --enable-libitm --enable-libatomic --enable-libcilkrts \
+--enable-libffi --enable-libvtv --enable-vtable-verify --enable-libssp \
+--enable-libquadmath --enable-libquadmath-support --enable-libada --enable-libmpx \
+--enable-libstdcxx --enable-objc-gc --enable-liboffloadmic=target \
+--enable-install-libiberty --enable-ltdl-install \
+--enable-gnu-indirect-function --disable-gnu-unique-object --enable-initfini-array \
+--enable-tls --enable-linux-futex --enable-libstdcxx-time=rt --enable-libstdcxx-threads=yes --enable-clocale=gnu \
+--enable-c99 --enable-long-long --enable-wchar_t \
+--enable-extern-template --enable-libstdcxx-pch --enable-libstdcxx-visibility --enable-libstdcxx-dual-abi \
+--enable-libstdcxx-verbose --enable-symvers=gnu --enable-cstdio=stdio --enable-cheaders=c_global \
+--enable-libstdcxx-allocator=new --with-default-libstdcxx-abi=new --enable-libstdcxx-debug --enable-libstdcxx-filesystem-ts \
+--disable-fully-dynamic-string --disable-concept-checks --disable-sjlj-exceptions --disable-maintainer-mode \
+--enable-browser-plugin --disable-libsanitizer --enable-default-pie --disable-default-ssp \
+--disable-version-specific-runtime-libs --disable-werror \
+--with-ecj-jar=/workspace/gcc-6.3.0/ecj-4.9.jar --with-x \
+--enable-java-awt=gtk,xlib --enable-java-home --enable-java-gc=boehm \
+--enable-default-toolkit=gnu.java.awt.peer.gtk.GtkToolkit \
+--enable-interpreter --enable-jni --enable-core-jni --enable-java-net \
+--enable-jvmpi --enable-getenv-properties --enable-gmp \
+--enable-gtk-peer --enable-alsa --enable-dssi --enable-xmlj \
+--enable-collections --enable-tool-wrappers --enable-gjdoc \
+--enable-static-libjava --enable-libgcj-bc --enable-aot-compile-rpm \
+--enable-qt-peer --enable-gstreamer-peer
+ResetInstallerHooks
 InstallNoCheck ncurses-6.0 gz --with-shared --with-ada --enable-ext-colors --enable-ext-mouse
 export LDFLAGS="-Wl,--copy-dt-needed-entries"
 InstallNoCheck gdb-8.2.1 xz --mandir=/usr/share/man --infodir=/usr/share/info \
