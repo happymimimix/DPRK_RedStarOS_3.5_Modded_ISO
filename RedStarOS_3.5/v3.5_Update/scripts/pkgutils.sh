@@ -1,5 +1,5 @@
 #!/bin/bash
-alias ccpu="ccpu"
+alias ccpu="grep -c ^processor /proc/cpuinfo"
 MakeShortcut() {
 set -x
 rm -f '/bin/pkgtool' || return 1
